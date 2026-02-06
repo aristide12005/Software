@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 const data = [
@@ -11,13 +12,25 @@ const data = [
     { age: '+64', male: -10, female: 10 },
 ];
 
+import { useLanguage } from '@/context/LanguageContext';
+
 export function AudienceChart() {
+    const [isClient, setIsClient] = useState(false);
+    const { dict } = useLanguage();
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsClient(true);
+    }, []);
+
+    if (!isClient) return <div className="bg-white rounded-2xl p-6 shadow-sm h-full flex flex-col items-center justify-center">{dict.common.loading}</div>;
+
     return (
         <div className="bg-white rounded-2xl p-6 shadow-sm h-full flex flex-col">
-            <h3 className="font-semibold text-text-primary mb-6">Audience Age & Gender</h3>
+            <h3 className="font-semibold text-text-primary mb-6">{dict.audience.title}</h3>
 
             <div className="flex-1 w-full min-h-[250px] relative">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" minWidth={10} minHeight={10}>
                     <BarChart
                         layout="vertical"
                         data={data}
@@ -35,7 +48,7 @@ export function AudienceChart() {
                         />
                         <Tooltip
                             cursor={{ fill: 'transparent' }}
-                            formatter={(value: any) => Math.abs(value)}
+                            formatter={(value: number) => Math.abs(value)}
                             contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                         />
                         <Legend
@@ -45,8 +58,8 @@ export function AudienceChart() {
                             iconType="circle"
                             wrapperStyle={{ fontSize: '12px', fontWeight: 500 }}
                         />
-                        <Bar name="Male" dataKey="male" fill="#2563EB" barSize={20} radius={[4, 0, 0, 4]} />
-                        <Bar name="Female" dataKey="female" fill="#10B981" barSize={20} radius={[0, 4, 4, 0]} />
+                        <Bar name={dict.audience.male} dataKey="male" fill="#2563EB" barSize={20} radius={[4, 0, 0, 4]} />
+                        <Bar name={dict.audience.female} dataKey="female" fill="#10B981" barSize={20} radius={[0, 4, 4, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
 

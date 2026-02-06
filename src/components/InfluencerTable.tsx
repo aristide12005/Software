@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 const INFLUENCERS = [
     { name: "Malik Wiwoho", projects: 23, followers: "1,620,201", avatar: "https://i.pravatar.cc/150?u=1" },
@@ -9,13 +10,14 @@ const INFLUENCERS = [
 ];
 
 export function InfluencerTable() {
+    const { dict } = useLanguage();
     return (
         <div className="bg-white rounded-2xl p-6 shadow-sm h-full flex flex-col">
             <div className="flex justify-between items-center mb-6">
-                <h3 className="font-semibold text-text-primary">Influencer</h3>
+                <h3 className="font-semibold text-text-primary">{dict.influencer.title}</h3>
                 <button className="flex items-center gap-1 text-blue-500 text-xs font-semibold hover:text-blue-600 transition-colors">
                     <Plus className="w-3 h-3" />
-                    Add Influencer
+                    {dict.influencer.add_influencer}
                 </button>
             </div>
 
@@ -23,9 +25,9 @@ export function InfluencerTable() {
                 <table className="w-full">
                     <thead>
                         <tr className="text-left text-xs text-text-secondary uppercase tracking-wider border-b border-gray-100">
-                            <th className="pb-3 font-medium">Name</th>
-                            <th className="pb-3 font-medium text-right">Projects</th>
-                            <th className="pb-3 font-medium text-right">Follower</th>
+                            <th className="pb-3 font-medium">{dict.influencer.headers.name}</th>
+                            <th className="pb-3 font-medium text-right">{dict.influencer.headers.projects}</th>
+                            <th className="pb-3 font-medium text-right">{dict.influencer.headers.follower}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">

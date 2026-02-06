@@ -1,18 +1,20 @@
 "use client";
 
-import { ChevronLeft, MoreVertical, LogOut, Settings, RefreshCw } from "lucide-react";
+import { ChevronLeft, MoreVertical, LogOut, Settings, RefreshCw, Languages } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function DashboardHeader() {
     const [currentDate, setCurrentDate] = useState<string>("");
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+    const { language, setLanguage, dict, t } = useLanguage();
 
     useEffect(() => {
         // Initial formatted date
         const formatDate = () => {
             const now = new Date();
-            return new Intl.DateTimeFormat('en-US', {
+            return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', {
                 month: 'long',
                 day: 'numeric',
                 year: 'numeric',
@@ -21,6 +23,7 @@ export function DashboardHeader() {
             }).format(now);
         };
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setCurrentDate(formatDate());
 
         const interval = setInterval(() => {
@@ -28,7 +31,12 @@ export function DashboardHeader() {
         }, 60000); // Update every minute
 
         return () => clearInterval(interval);
-    }, []);
+    }, [language]);
+
+    const toggleLanguage = () => {
+        setLanguage(language === 'en' ? 'fr' : 'en');
+        setIsMenuOpen(true); // Keep menu open
+    };
 
     return (
         <div className="flex items-start justify-between mb-8 border-b border-gray-200 pb-8">
@@ -40,15 +48,15 @@ export function DashboardHeader() {
                     <img src="/financial-plan-banner.png" alt="Financial Plan" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                    <h1 className="text-xl font-bold text-text-primary">Financial Mathematics</h1>
-                    <p className="text-sm text-text-secondary">Analyzin accounts and thier situations</p>
+                    <h1 className="text-xl font-bold text-text-primary">{dict.header.title}</h1>
+                    <p className="text-sm text-text-secondary">{dict.header.subtitle}</p>
                 </div>
             </div>
 
             <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                    <span className="text-sm text-text-secondary">Status</span>
-                    <span className="bg-emerald-100 text-emerald-600 px-3 py-1 rounded-full text-xs font-medium">Active</span>
+                    <span className="text-sm text-text-secondary">{dict.common.status}</span>
+                    <span className="bg-emerald-100 text-emerald-600 px-3 py-1 rounded-full text-xs font-medium">{dict.common.active}</span>
                 </div>
 
                 {/* Date/Time with Calendar Dropdown */}
@@ -57,13 +65,13 @@ export function DashboardHeader() {
                         className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer"
                         onClick={() => setIsCalendarOpen(!isCalendarOpen)}
                     >
-                        <span>Current Time</span>
+                        <span>{dict.common.current_time}</span>
                         <span className="font-semibold text-text-primary hover:text-blue-600 transition-colors select-none">
-                            {currentDate || "Loading..."}
+                            {currentDate || dict.common.loading}
                         </span>
                     </div>
 
-                    {isCalendarOpen && <SimpleCalendar />}
+                    {isCalendarOpen && <SimpleCalendar locale={language === 'fr' ? 'fr-FR' : 'en-US'} />}
                 </div>
 
                 <div className="relative">
@@ -76,16 +84,30 @@ export function DashboardHeader() {
                     </button>
 
                     {isMenuOpen && (
-                        <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
+                        <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
                             <button className="w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-gray-50 hover:text-text-primary flex items-center gap-2">
-                                <RefreshCw className="w-4 h-4" /> Refresh
+                                <RefreshCw className="w-4 h-4" /> {dict.common.refresh}
                             </button>
                             <button className="w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-gray-50 hover:text-text-primary flex items-center gap-2">
-                                <Settings className="w-4 h-4" /> Settings
+                                <Settings className="w-4 h-4" /> {dict.common.settings}
                             </button>
+
+                            {/* Language Switcher */}
+                            <button
+                                onClick={toggleLanguage}
+                                className="w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-gray-50 hover:text-text-primary flex items-center justify-between gap-2"
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Languages className="w-4 h-4" /> {dict.common.language}
+                                </div>
+                                <span className="text-xs font-bold bg-gray-100 px-2 py-0.5 rounded text-gray-600">
+                                    {language.toUpperCase()}
+                                </span>
+                            </button>
+
                             <div className="h-px bg-gray-100 my-1"></div>
                             <button className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 flex items-center gap-2">
-                                <LogOut className="w-4 h-4" /> Logout
+                                <LogOut className="w-4 h-4" /> {dict.common.logout}
                             </button>
                         </div>
                     )}
@@ -95,9 +117,9 @@ export function DashboardHeader() {
     );
 }
 
-function SimpleCalendar() {
+function SimpleCalendar({ locale = 'en-US' }: { locale?: string }) {
     const today = new Date();
-    const currentMonth = today.toLocaleString('default', { month: 'long' });
+    const currentMonth = today.toLocaleString(locale, { month: 'long' });
     const currentYear = today.getFullYear();
     const daysInMonth = new Date(currentYear, today.getMonth() + 1, 0).getDate();
     const firstDayOfMonth = new Date(currentYear, today.getMonth(), 1).getDay();
@@ -108,7 +130,7 @@ function SimpleCalendar() {
     return (
         <div className="absolute top-full right-0 mt-2 bg-white rounded-xl shadow-xl border border-gray-100 p-4 z-50 w-64">
             <div className="flex items-center justify-between mb-4">
-                <span className="font-semibold text-text-primary">{currentMonth} {currentYear}</span>
+                <span className="font-semibold text-text-primary capitalize">{currentMonth} {currentYear}</span>
                 <div className="flex gap-1">
                     <button className="p-1 hover:bg-gray-100 rounded text-gray-400">
                         <ChevronLeft className="w-4 h-4" />

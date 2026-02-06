@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
 import { scaleLinear } from "d3-scale";
+import { useLanguage } from "@/context/LanguageContext";
 
 // Simplified GeoJSON URL or local file usually needed.
 // Using a standard public one for now.
@@ -16,21 +17,22 @@ const markers = [
 ];
 
 export function CampaignMap() {
+    const { dict } = useLanguage();
     return (
         <div className="bg-white rounded-2xl p-6 shadow-sm flex flex-col">
             <div className="flex justify-between items-start mb-4">
                 <div>
-                    <p className="text-sm text-text-secondary">Campaign Reach</p>
-                    <h3 className="text-lg font-bold">12 country</h3>
+                    <p className="text-sm text-text-secondary">{dict.campaign.reach}</p>
+                    <h3 className="text-lg font-bold">12 {dict.campaign.country}</h3>
 
                     <div className="mt-4">
-                        <p className="text-sm text-text-secondary">User Reached</p>
-                        <h3 className="text-xl font-bold">180,807,839 <span className="text-sm text-text-secondary font-normal">user</span></h3>
+                        <p className="text-sm text-text-secondary">{dict.campaign.user_reached}</p>
+                        <h3 className="text-xl font-bold">180,807,839 <span className="text-sm text-text-secondary font-normal">{dict.campaign.user}</span></h3>
                     </div>
 
                     <div className="mt-4">
-                        <p className="text-sm text-text-secondary">Period</p>
-                        <h3 className="text-lg font-bold">9 month</h3>
+                        <p className="text-sm text-text-secondary">{dict.campaign.period}</p>
+                        <h3 className="text-lg font-bold">9 {dict.campaign.month}</h3>
                     </div>
                 </div>
 
@@ -73,11 +75,11 @@ export function CampaignMap() {
 
                     <div className="absolute bottom-0 left-0">
                         <div className="flex items-center gap-2 text-xs text-text-secondary">
-                            <span>Updated 2s ago</span>
+                            <span>{dict.campaign.updated}</span>
                         </div>
                         <button className="flex items-center gap-1 text-blue-500 text-xs font-medium mt-1">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                            Click to refresh
+                            {dict.campaign.click_refresh}
                         </button>
                     </div>
                 </div>

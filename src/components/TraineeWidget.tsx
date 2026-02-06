@@ -1,4 +1,9 @@
+"use client";
+
+import { useLanguage } from "@/context/LanguageContext";
+
 export function TraineeWidget() {
+    const { dict } = useLanguage();
     return (
         <div className="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between w-48 h-32">
             <div className="flex justify-between items-start mb-2">
@@ -7,13 +12,13 @@ export function TraineeWidget() {
                 </div>
                 <button
                     className="text-gray-400 hover:text-blue-500 transition-colors"
-                    title="Open Full"
+                    title={dict.grades.open_full}
                 >
                     <OpenInFullIcon className="w-4 h-4" />
                 </button>
             </div>
             <div>
-                <p className="text-xs text-text-secondary mb-0.5">Total Trainee</p>
+                <p className="text-xs text-text-secondary mb-0.5">{dict.trainees_widget.total_trainees}</p>
                 <h3 className="text-xl font-bold text-text-primary">30,000</h3>
             </div>
         </div>

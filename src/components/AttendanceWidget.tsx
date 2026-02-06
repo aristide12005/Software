@@ -1,26 +1,45 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function AttendanceWidget() {
     const [viewMode, setViewMode] = useState<'bar' | 'pie'>('bar');
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isClient, setIsClient] = useState(false);
+    const { dict, language } = useLanguage();
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsClient(true);
+    }, []);
 
     // Data for Pie Charts
     const lastClassData = [
-        { name: 'Present', value: 75, color: '#10b981' }, // emarald-500
-        { name: 'Absent', value: 25, color: '#f87171' },  // red-400
+        { name: dict.attendance.present, value: 75, color: '#10b981' }, // emarald-500
+        { name: dict.attendance.absent, value: 25, color: '#f87171' },  // red-400
     ];
 
     const todayData = [
-        { name: 'Present', value: 85, color: '#10b981' },
-        { name: 'Absent', value: 15, color: '#f87171' },
+        { name: dict.attendance.present, value: 85, color: '#10b981' },
+        { name: dict.attendance.absent, value: 15, color: '#f87171' },
     ];
+
+    if (!isClient) {
+        return (
+            <div className="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between h-32 w-full relative">
+                <div className="flex justify-between items-center mb-1">
+                    <h3 className="font-bold text-text-primary text-sm">{dict.attendance.attendance}</h3>
+                </div>
+                <div className="flex items-center justify-center h-full text-xs text-gray-400">{dict.common.loading}</div>
+            </div>
+        );
+    }
 
     return (
         <div className="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between h-32 w-full relative">
             <div className="flex justify-between items-center mb-1">
-                <h3 className="font-bold text-text-primary text-sm">Attendance</h3>
+                <h3 className="font-bold text-text-primary text-sm">{dict.attendance.attendance}</h3>
                 <div className="relative">
                     <button
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -33,7 +52,7 @@ export function AttendanceWidget() {
 
                     {/* Dropdown Menu */}
                     {isMenuOpen && (
-                        <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-10 text-xs">
+                        <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg shadow-xl border border-gray-100 py-1 z-10 text-xs">
                             <button
                                 onClick={() => {
                                     setViewMode(viewMode === 'bar' ? 'pie' : 'bar');
@@ -45,14 +64,14 @@ export function AttendanceWidget() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
                                 </svg>
-                                Change View
+                                {dict.attendance.change_view}
                             </button>
                             <button
                                 onClick={() => setIsMenuOpen(false)}
                                 className="w-full text-left px-3 py-2 text-text-secondary hover:bg-gray-50 flex items-center gap-2"
                             >
                                 <OpenInFullIcon className="h-3 w-3 text-text-secondary" />
-                                Open
+                                {dict.attendance.open}
                             </button>
                         </div>
                     )}
@@ -64,13 +83,15 @@ export function AttendanceWidget() {
                     {/* Last Class - Bar View */}
                     <div className="border-r border-gray-100 pr-4">
                         <div className="flex justify-between items-center text-[10px] sm:text-xs mb-1.5">
-                            <span className="text-gray-400">Last class : Sat, Jan 31</span>
+                            <span className="text-gray-400">
+                                {dict.attendance.last_class} : {new Date().toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                            </span>
                         </div>
                         <div className="flex gap-2">
                             {/* Present Stick */}
                             <div className="flex-1">
                                 <div className="flex justify-between text-[9px] mb-0.5">
-                                    <span className="text-gray-400">Present</span>
+                                    <span className="text-gray-400">{dict.attendance.present}</span>
                                     <span className="text-emerald-600 font-medium">75%</span>
                                 </div>
                                 <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -80,7 +101,7 @@ export function AttendanceWidget() {
                             {/* Absent Stick */}
                             <div className="flex-1">
                                 <div className="flex justify-between text-[9px] mb-0.5">
-                                    <span className="text-gray-400">Absent</span>
+                                    <span className="text-gray-400">{dict.attendance.absent}</span>
                                     <span className="text-red-500 font-medium">25%</span>
                                 </div>
                                 <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -93,13 +114,15 @@ export function AttendanceWidget() {
                     {/* Today - Bar View */}
                     <div className="pl-2">
                         <div className="flex justify-between items-center text-[10px] sm:text-xs mb-1.5">
-                            <span className="text-gray-400">Today : Sun, Feb 1</span>
+                            <span className="text-gray-400">
+                                {dict.attendance.today} : {new Date().toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                            </span>
                         </div>
                         <div className="flex gap-2">
                             {/* Present Stick */}
                             <div className="flex-1">
                                 <div className="flex justify-between text-[9px] mb-0.5">
-                                    <span className="text-gray-400">Present</span>
+                                    <span className="text-gray-400">{dict.attendance.present}</span>
                                     <span className="text-emerald-600 font-medium">85%</span>
                                 </div>
                                 <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -109,7 +132,7 @@ export function AttendanceWidget() {
                             {/* Absent Stick */}
                             <div className="flex-1">
                                 <div className="flex justify-between text-[9px] mb-0.5">
-                                    <span className="text-gray-400">Absent</span>
+                                    <span className="text-gray-400">{dict.attendance.absent}</span>
                                     <span className="text-red-500 font-medium">15%</span>
                                 </div>
                                 <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -124,7 +147,7 @@ export function AttendanceWidget() {
                     {/* Last Class - Pie View */}
                     <div className="flex items-center gap-2 border-r border-gray-100 pr-2 h-full">
                         <div className="h-16 w-16 relative flex-shrink-0">
-                            <ResponsiveContainer width="100%" height="100%">
+                            <ResponsiveContainer width="100%" height="100%" minWidth={10} minHeight={10}>
                                 <PieChart>
                                     <Pie
                                         data={lastClassData}
@@ -142,7 +165,7 @@ export function AttendanceWidget() {
                             </ResponsiveContainer>
                         </div>
                         <div className="flex flex-col justify-center gap-1">
-                            <p className="text-[10px] text-gray-400 leading-tight">Last Class</p>
+                            <p className="text-[10px] text-gray-400 leading-tight">{dict.attendance.last_class}</p>
                             <div className="flex items-center gap-1 text-[9px]">
                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
                                 <span className="text-text-primary">75%</span>
@@ -157,7 +180,7 @@ export function AttendanceWidget() {
                     {/* Today - Pie View */}
                     <div className="flex items-center gap-2 pl-2 h-full">
                         <div className="h-16 w-16 relative flex-shrink-0">
-                            <ResponsiveContainer width="100%" height="100%">
+                            <ResponsiveContainer width="100%" height="100%" minWidth={10} minHeight={10}>
                                 <PieChart>
                                     <Pie
                                         data={todayData}
@@ -175,7 +198,7 @@ export function AttendanceWidget() {
                             </ResponsiveContainer>
                         </div>
                         <div className="flex flex-col justify-center gap-1">
-                            <p className="text-[10px] text-gray-400 leading-tight">Today</p>
+                            <p className="text-[10px] text-gray-400 leading-tight">{dict.attendance.today}</p>
                             <div className="flex items-center gap-1 text-[9px]">
                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
                                 <span className="text-text-primary">85%</span>

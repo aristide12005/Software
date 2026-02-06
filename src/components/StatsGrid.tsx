@@ -1,37 +1,42 @@
-import { ThumbsUp, MessageCircle, Megaphone, Eye } from "lucide-react";
+"use client";
 
-const STATS = [
-    {
-        label: "Total Likes",
-        value: "350,809",
-        icon: ThumbsUp,
-        iconColor: "text-orange-500",
-        iconBg: "bg-orange-50"
-    },
-    {
-        label: "Total Comments",
-        value: "186,072",
-        icon: MessageCircle,
-        iconColor: "text-gray-500",
-        iconBg: "bg-gray-50"
-    },
-    {
-        label: "Total Shares",
-        value: "120,043",
-        icon: Megaphone,
-        iconColor: "text-gray-500",
-        iconBg: "bg-gray-50"
-    },
-    {
-        label: "Engagement",
-        value: "48,07%",
-        icon: Eye,
-        iconColor: "text-orange-500",
-        iconBg: "bg-orange-50"
-    },
-];
+import { ThumbsUp, MessageCircle, Megaphone, Eye } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function StatsGrid() {
+    const { dict } = useLanguage();
+
+    const STATS = [
+        {
+            label: dict.stats.total_likes,
+            value: "350,809",
+            icon: ThumbsUp,
+            iconColor: "text-orange-500",
+            iconBg: "bg-orange-50"
+        },
+        {
+            label: dict.stats.total_comments,
+            value: "186,072",
+            icon: MessageCircle,
+            iconColor: "text-gray-500",
+            iconBg: "bg-gray-50"
+        },
+        {
+            label: dict.stats.total_shares,
+            value: "120,043",
+            icon: Megaphone,
+            iconColor: "text-gray-500",
+            iconBg: "bg-gray-50"
+        },
+        {
+            label: dict.stats.engagement,
+            value: "48,07%",
+            icon: Eye,
+            iconColor: "text-orange-500",
+            iconBg: "bg-orange-50"
+        },
+    ];
+
     return (
         <div className="grid grid-cols-2 gap-6 h-full">
             {STATS.map((stat, index) => (
